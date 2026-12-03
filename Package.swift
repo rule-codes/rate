@@ -7,8 +7,6 @@ let package = Package(
     products: [.library(name: "Rate", targets: ["Rate"])],
     dependencies: [
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
-        .package(url: "https://github.com/rule-codes/clock", branch: "main"),
-        .package(url: "https://github.com/rule-codes/lock", branch: "main"),
         .package(url: "https://github.com/rule-codes/rational", branch: "main"),
     ],
     targets: [
@@ -16,15 +14,12 @@ let package = Package(
             name: "Rate",
             dependencies: [
                 .product(name: "Cardinal", package: "cardinal"),
-                .product(name: "Clock Concurrency", package: "clock"),
-                .product(name: "Lock", package: "lock"),
                 .product(name: "Rational", package: "rational"),
             ]
         ),
         .testTarget(
             name: "Rate Tests",
             dependencies: [
-                .product(name: "Clock Concurrency", package: "clock"),
                 .target(name: "Rate"),
             ]
         ),
