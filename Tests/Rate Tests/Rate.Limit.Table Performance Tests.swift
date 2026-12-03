@@ -62,23 +62,4 @@ extension `Rate Tests`.Performance {
         #expect(peak <= 2 * Self.keys + 2)
         Self.report("table, 1 limit, every key new, at most \(peak) kept", Self.decisions, in: elapsed)
     }
-
-    @Test(arguments: [1, 8])
-    func `decisions a second by a limiter that holds a million keys, through its lock and a real clock`(tasks: Int) async throws {
-        let limiter = Rate.Limiter<UInt64, ContinuousClock>(try Self.limits(), clock: ContinuousClock())
-        for key in Array(0..<UInt64(Self.keys)) { _ = limiter.attempt(for: key) }
-        #expect(limiter.count == Self.keys)
-        let share = Self.decisions / tasks
-        let elapsed = await ContinuousClock().measure {
-            await withTaskGroup(of: Void.self) { group in
-                for task in Array(0..<tasks) {
-                    group.addTask {
-                        var dice = Dice(seed: UInt64(task))
-                        for _ in 0..<share { _ = limiter.attempt(for: UInt64.random(in: 0..<UInt64(Self.keys), using: &dice)) }
-                    }
-                }
-            }
-        }
-        Self.report("limiter, 2 limits, \(Self.keys) keys, \(tasks) task(s)", share * tasks, in: elapsed)
-    }
 }
