@@ -20,7 +20,7 @@ let package = Package(
         .testTarget(
             name: "Rate Tests",
             dependencies: [
-                .target(name: "Rate"),
+                .target(name: "Rate")
             ]
         ),
     ],

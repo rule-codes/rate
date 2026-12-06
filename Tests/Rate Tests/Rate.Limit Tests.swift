@@ -56,10 +56,12 @@ extension `Rate Tests`.`A limit admits a rate and a burst, exactly` {
             switch decision.verdict {
             case .admitted:
                 break
+
             case .refused(let retry):
                 #expect(retry > instant)
                 #expect(bucket.admits(cost, at: retry))
                 #expect(!bucket.admits(cost, at: retry.before))
+
             case .impossible:
                 #expect(Cardinal(UInt(cost)) > limit.burst)
             }
@@ -107,9 +109,11 @@ extension `Rate Tests`.`A limit admits a rate and a burst, exactly` {
                 let earned: Integer = (rate * (now.exact - start.exact)).floor
                 #expect(total <= earned + Integer(Int(clamping: limit.burst)))
                 #expect(!waited || total == earned + Integer(Int(clamping: limit.burst)))
+
             case .refused(let retry):
                 waited = true
                 now = retry
+
             case .impossible:
                 Issue.record("one unit is never above a burst")
             }

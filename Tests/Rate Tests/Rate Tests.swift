@@ -30,7 +30,7 @@ extension `Rate Tests`.`A rate lays ticks end to end from instant zero` {
     func `every tick starts where the one before ends and holds its own centre`() throws {
         for rate in try Self.rates() {
             #expect(rate.start(of: 0) == .zero)
-            (-40...40).map(Integer.init).forEach { index in
+            for index in (-40...40).map(Integer.init) {
                 let (start, centre, end) = (rate.start(of: index), rate.centre(of: index), rate.start(of: index + 1))
                 #expect(end - start == rate.period)
                 #expect(centre - start == end - centre)
@@ -44,13 +44,13 @@ extension `Rate Tests`.`A rate lays ticks end to end from instant zero` {
     @Test
     func `a position in ticks and its instant are each other's inverse`() throws {
         for rate in try Self.rates() {
-            try (-40...40).forEach { numerator in
+            for numerator in (-40...40) {
                 let position = try Rational(numerator: Integer(numerator), denominator: 8)
                 let instant = rate.instant(at: position)
                 #expect(rate.position(at: instant) == position)
                 #expect(rate.index(at: instant) == position.floor)
             }
-            (-10...10).map(Integer.init).forEach { index in
+            for index in (-10...10).map(Integer.init) {
                 #expect(rate.instant(at: Rational(index)) == rate.start(of: index))
                 #expect(rate.position(at: rate.centre(of: index)) * Rational(2) == Rational(2 * index + 1))
             }
@@ -60,7 +60,7 @@ extension `Rate Tests`.`A rate lays ticks end to end from instant zero` {
     @Test
     func `ticks ended and ticks started differ only inside a tick`() throws {
         for rate in try Self.rates() {
-            (-40...40).map(Integer.init).forEach { index in
+            for index in (-40...40).map(Integer.init) {
                 #expect(rate.started(before: rate.start(of: index)) == index)
                 #expect(rate.started(before: rate.centre(of: index)) == index + 1)
                 #expect(rate.index(at: rate.centre(of: index)) == index)
@@ -74,7 +74,7 @@ extension `Rate Tests`.`A rate lays ticks end to end from instant zero` {
         let samples = try Rate(48000)
         var total = Integer.zero
         var counts: Set<Integer> = []
-        (0..<3003).map(Integer.init).forEach { frame in
+        for frame in (0..<3003).map(Integer.init) {
             let count = samples.started(before: frames.start(of: frame + 1)) - samples.started(before: frames.start(of: frame))
             counts.insert(count)
             total += count

@@ -37,13 +37,16 @@ extension `Rate Tests`.`A table keeps many keys and forgets the idle ones` {
             switch Int.random(in: 0..<25, using: &dice) {
             case 0, 1:
                 #expect(table.penalise(key, at: instant) == state.penalise(at: instant))
+
             case 2:
                 table.forgive(key)
                 state.forgive()
+
             case 3, 4:
                 let until = Moment(now + Int128.random(in: 0...horizon * 2, using: &dice))
                 table.hold(key, until: until, at: instant)
                 state.hold(until: until, at: instant)
+
             default:
                 let cost = Cardinal(UInt(Int.random(in: 0...6, using: &dice)))
                 #expect(table.attempt(cost, for: key, at: instant) == state.attempt(cost, at: instant))

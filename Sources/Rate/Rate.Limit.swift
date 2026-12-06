@@ -134,7 +134,7 @@ extension Rate.Limit {
         var remaining = Int.max
         var full = now
         var retry: Int128? = max(held, now)
-        limits.indices.forEach { index in
+        for index in limits.indices {
             if admitted {
                 let after = limits[index].take(cost, at: now, from: &stamps[offset + 1 + index])
                 remaining = min(remaining, after.remaining)
