@@ -1,6 +1,5 @@
 import Rate
 
-/// An instant a test sets by hand: so many attoseconds after zero.
 struct Moment: InstantProtocol {
     var offset: Duration
 
@@ -14,9 +13,7 @@ struct Moment: InstantProtocol {
 }
 
 extension Moment {
-    /// The attoseconds after zero, exactly.
     var exact: Rational { Rational(Integer(offset.attoseconds)) }
 
-    /// One attosecond earlier.
     var before: Moment { Moment(offset.attoseconds - 1) }
 }

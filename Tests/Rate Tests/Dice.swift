@@ -1,6 +1,5 @@
 import Rate
 
-/// SplitMix64: the same numbers for the same seed, on every platform.
 struct Dice: RandomNumberGenerator {
     var state: UInt64
 
@@ -16,8 +15,6 @@ struct Dice: RandomNumberGenerator {
 }
 
 extension Dice {
-    /// Arrivals in order of time: instants that stand still, creep by attoseconds, land around the limit's own
-    /// spacing or leap past its recovery, each with a cost from nothing to one above the burst.
     mutating func arrivals(_ count: Int, under limit: Rate.Limit) -> [(instant: Moment, cost: Int)] {
         let recovery = limit.recovery.attoseconds
         let burst = Int(clamping: limit.burst)

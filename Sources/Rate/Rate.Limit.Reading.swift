@@ -1,12 +1,9 @@
 extension Rate.Limit {
-    /// A decision before it is told in its owner's instants: its instants are attoseconds from the owner's
-    /// origin.
     @usableFromInline
     struct Reading {
         @usableFromInline
         let admitted: Bool
 
-        /// Whether the decision changed a stamp.
         @usableFromInline
         let changed: Bool
 
@@ -16,7 +13,6 @@ extension Rate.Limit {
         @usableFromInline
         let full: Int128
 
-        /// For a refusal, the first instant that admits it; nil when none does.
         @usableFromInline
         let retry: Int128?
 

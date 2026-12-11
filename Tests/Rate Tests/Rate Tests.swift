@@ -79,7 +79,6 @@ extension `Rate Tests`.`A rate lays ticks end to end from instant zero` {
             counts.insert(count)
             total += count
         }
-        // 3003 frames at 30000/1001 a second last 100.2001 seconds exactly: 4 809 604.8 samples.
         #expect(total == 4_809_605)
         #expect(counts == [1601, 1602])
         #expect(samples.index(at: frames.start(of: 3003)) == 4_809_604)

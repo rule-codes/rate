@@ -9,7 +9,6 @@ extension `Rate Tests` {
 extension `Rate Tests`.Performance {
     static let keys = 1_000_000
 
-    /// Fewer in a build that is not optimised, which measures nothing worth reading.
     static var decisions: Int {
         #if DEBUG
             200_000

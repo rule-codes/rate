@@ -7,8 +7,6 @@ extension `Rate Tests` {
 }
 
 extension `Rate Tests`.`A limit admits a rate and a burst, exactly` {
-    /// Limits whose units come a whole number of attoseconds apart, and limits whose units do not. The last
-    /// gives back more than its burst every attosecond.
     static func limits() throws -> [Rate.Limit] {
         try [
             Rate.Limit(5, per: .seconds(60)),
