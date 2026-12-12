@@ -68,7 +68,7 @@
 
         @Test
         func `Rate nearest rational by hand`() {
-            Self.record("Rate.nearest(to:) rational", expected: 0) { Benchmark.consume(Self.instant.map { Self.rate.nearest(to: $0) }) }
+            Self.record("Rate.nearest(to:)", expected: 48) { Benchmark.consume(Self.instant.map { Self.rate.nearest(to: $0) }) }
         }
 
         @Test
