@@ -36,7 +36,7 @@ extension Rate.Limit {
         public init(_ limits: [Rate.Limit], backoff: Backoff? = nil) {
             self.limits = limits
             self.backoff = backoff
-            self.horizon = max(limits.map { $0.recovery }.max() ?? .zero, (backoff?.ceiling ?? .zero) * 2)
+            self.horizon = limits.reduce((backoff?.ceiling ?? .zero) * 2) { max($0, $1.recovery) }
             self.due = horizon.attoseconds
         }
     }
