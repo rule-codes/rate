@@ -6,8 +6,20 @@
     extension Allocations {
         typealias Instant = ContinuousClock.Instant
 
-        static let limit = try? Rate.Limit(5, per: .seconds(60), burst: 3)
-        static let backoff = try? Rate.Limit.Backoff(first: .seconds(1), ceiling: .seconds(8))
+        static let limit: Rate.Limit? = {
+            do throws(Rate.Limit.Error) {
+                return try Rate.Limit(5, per: .seconds(60), burst: 3)
+            } catch {
+                return nil
+            }
+        }()
+        static let backoff: Rate.Limit.Backoff? = {
+            do throws(Rate.Limit.Error) {
+                return try Rate.Limit.Backoff(first: .seconds(1), ceiling: .seconds(8))
+            } catch {
+                return nil
+            }
+        }()
         static let start = ContinuousClock.now
         static let state: Rate.Limit.State<Instant> = {
             var state = Rate.Limit.State<Instant>(Self.limit.map { [$0] } ?? [], backoff: Self.backoff)
@@ -23,7 +35,9 @@
         @Test
         func `Rate Limit init by hand`() {
             Self.record("Rate.Limit.init(_:per:burst:)", expected: 0) {
-                Benchmark.consume(try? Rate.Limit(5, per: .seconds(60), burst: 3))
+                do throws(Rate.Limit.Error) {
+                    Benchmark.consume(try Rate.Limit(5, per: .seconds(60), burst: 3))
+                } catch {}
             }
         }
 
@@ -45,7 +59,9 @@
         @Test
         func `Rate Limit Backoff init by hand`() {
             Self.record("Rate.Limit.Backoff.init(first:ceiling:)", expected: 0) {
-                Benchmark.consume(try? Rate.Limit.Backoff(first: .seconds(1), ceiling: .seconds(8)))
+                do throws(Rate.Limit.Error) {
+                    Benchmark.consume(try Rate.Limit.Backoff(first: .seconds(1), ceiling: .seconds(8)))
+                } catch {}
             }
         }
 

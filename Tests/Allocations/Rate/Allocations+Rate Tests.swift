@@ -5,17 +5,27 @@
 
     extension Allocations {
         static let rate = Rate.film
-        static let instant = try? Rational(numerator: 7 as Integer, denominator: 3 as Integer)
+        static let instant: Rational? = {
+            do throws(Rational.Error) {
+                return try Rational(numerator: 7 as Integer, denominator: 3 as Integer)
+            } catch {
+                return nil
+            }
+        }()
 
         @Test
         func `Rate init frequency by hand`() {
             let frequency = Rational(24 as Integer)
-            Self.record("Rate.init(_:)", expected: 0) { Benchmark.consume(try? Rate(frequency)) }
+            Self.record("Rate.init(_:)", expected: 0) {
+                do throws(Rate.Error) { Benchmark.consume(try Rate(frequency)) } catch {}
+            }
         }
 
         @Test
         func `Rate init count per by hand`() {
-            Self.record("Rate.init(_:per:)", expected: 19) { Benchmark.consume(try? Rate(24000, per: 1001)) }
+            Self.record("Rate.init(_:per:)", expected: 19) {
+                do throws(Rate.Error) { Benchmark.consume(try Rate(24000, per: 1001)) } catch {}
+            }
         }
 
         @Test
