@@ -30,7 +30,7 @@ extension Rate {
 
     public func start(of index: Integer) -> Rational { Rational(index) * period }
 
-    public func centre(of index: Integer) -> Rational { Rational(2 * index + 1) * period * Self.half }
+    public func centre(of index: Integer) -> Rational { Rational(2 * index + 1) * period * .half }
 
     public func instant(at position: Rational) -> Rational { position * period }
 
@@ -42,23 +42,13 @@ extension Rate {
 }
 
 extension Rate {
-    static var half: Rational {
-        do throws(Rational.Error) {
-            return try Rational(numerator: 1, denominator: 2)
-        } catch {
-            preconditionFailure("two is not zero")
-        }
-    }
-}
-
-extension Rate {
     public func elapsed(at index: Integer) -> Duration? {
         (start(of: index) * Rational(1_000_000_000 as Integer)).floor.exactly(Int64.self).map(Duration.nanoseconds)
     }
 }
 
 extension Rate {
-    public func nearest(to instant: Rational) -> Integer { (instant * frequency + Self.half).floor }
+    public func nearest(to instant: Rational) -> Integer { (instant * frequency + .half).floor }
 
     public func nearest(to instant: Double) -> Integer {
         Integer(Int((instant * frequency.approximation(as: Double.self)).rounded()))

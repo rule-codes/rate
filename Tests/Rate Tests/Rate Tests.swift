@@ -103,6 +103,11 @@ extension `Rate Tests`.`A rate lays ticks end to end from instant zero` {
     }
 
     @Test
+    func `a tick cannot be cut into zero parts`() async throws {
+        await #expect(processExitsWith: .failure) { _ = Rate.thirty.instant(1, over: 0) }
+    }
+
+    @Test
     func `a count of ticks, or of their parts, has its exact instant`() throws {
         let rate = try Rate(30)
         #expect(rate.instant(45) == (try Rational(numerator: 3, denominator: 2)))
