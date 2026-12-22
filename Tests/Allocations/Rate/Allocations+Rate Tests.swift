@@ -4,7 +4,13 @@
     import Testing
 
     extension Allocations {
-        static let rate = Rate.film
+        static let rate: Rate = {
+            do throws(Rate.Error) {
+                return try Rate(24000, per: 1001)
+            } catch {
+                preconditionFailure("a positive count over positive units is a rate")
+            }
+        }()
         static let instant: Rational? = {
             do throws(Rational.Error) {
                 return try Rational(numerator: 7 as Integer, denominator: 3 as Integer)

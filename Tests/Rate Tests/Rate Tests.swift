@@ -85,10 +85,11 @@ extension `Rate Tests`.`A rate lays ticks end to end from instant zero` {
     }
 
     @Test
-    func `a tick's elapsed time is its exact start cut to whole nanoseconds`() {
-        #expect(Rate.ntsc.elapsed(at: 1) == .nanoseconds(33_366_666))
-        #expect(Rate.ntsc.elapsed(at: 30000) == .seconds(1001))
-        #expect(Rate.thirty.elapsed(at: Integer(Int.max)) == nil)
+    func `a tick's elapsed time is its exact start cut to whole nanoseconds`() throws {
+        let fractional = try Rate(30000, per: 1001)
+        #expect(fractional.elapsed(at: 1) == .nanoseconds(33_366_666))
+        #expect(fractional.elapsed(at: 30000) == .seconds(1001))
+        #expect(try Rate(30).elapsed(at: Integer(Int.max)) == nil)
     }
 
     @Test
@@ -104,7 +105,7 @@ extension `Rate Tests`.`A rate lays ticks end to end from instant zero` {
 
     @Test
     func `a tick cannot be cut into zero parts`() async throws {
-        await #expect(processExitsWith: .failure) { _ = Rate.thirty.instant(1, over: 0) }
+        await #expect(processExitsWith: .failure) { _ = try Rate(30).instant(1, over: 0) }
     }
 
     @Test
