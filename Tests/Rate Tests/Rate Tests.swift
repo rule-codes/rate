@@ -103,7 +103,7 @@ extension `Rate Tests`.`A rate lays ticks end to end from instant zero` {
         #expect(rate.nearest(to: Rational.zero - half) == 0)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `a tick cannot be cut into zero parts`() async throws {
         await #expect(processExitsWith: .failure) { _ = try Rate(30).instant(1, over: 0) }
     }
