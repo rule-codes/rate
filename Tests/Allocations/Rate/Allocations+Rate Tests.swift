@@ -56,7 +56,14 @@
 
         @Test
         func `Rate instant over by hand`() {
-            Self.record("Rate.instant(_:over:)", expected: 34) { Benchmark.consume(Self.rate.instant(3, over: 2)) }
+            Self.record("Rate.instant(_:over:)", expected: 34) {
+                do throws(Rational.Error) { Benchmark.consume(try Self.rate.instant(3, over: 2)) } catch {}
+            }
+        }
+
+        @Test
+        func `Rate instant by hand`() {
+            Self.record("Rate.instant(_:)", expected: 0) { Benchmark.consume(Self.rate.instant(48)) }
         }
 
         @Test

@@ -103,16 +103,34 @@ extension `Rate Tests`.`A rate lays ticks end to end from instant zero` {
         #expect(rate.nearest(to: Rational.zero - half) == 0)
     }
 
-    @Test(.timeLimit(.minutes(1)))
-    func `a tick cannot be cut into zero parts`() async throws {
-        await #expect(processExitsWith: .failure) { _ = try Rate(30).instant(1, over: 0) }
+    @Test
+    func `an instant that is no number, or infinite, has no nearest tick`() throws {
+        let rate = try Rate(48_000)
+        for instant in [Double.nan, .infinity, -.infinity] { #expect(rate.nearest(to: instant) == nil) }
+    }
+
+    @Test
+    func `an instant whose tick is past the largest machine integer has its exact nearest tick`() throws {
+        let rate = try Rate(1, per: 2)
+        for instant in [0x1p200, -0x1p200, Double.greatestFiniteMagnitude] {
+            #expect(rate.nearest(to: instant) == (try Rational(exactly: instant) * .half).numerator)
+        }
+        let fast = try Rate(Rational(exactly: Double.greatestFiniteMagnitude) * 4)
+        #expect(fast.nearest(to: 0.0) == 0)
+        #expect(fast.nearest(to: 0.25) == (try Rational(exactly: Double.greatestFiniteMagnitude)).numerator)
+    }
+
+    @Test
+    func `a tick cannot be cut into zero parts`() throws {
+        let rate = try Rate(30)
+        #expect(throws: Rational.Error.denominator) { try rate.instant(1, over: 0) }
     }
 
     @Test
     func `a count of ticks, or of their parts, has its exact instant`() throws {
         let rate = try Rate(30)
         #expect(rate.instant(45) == (try Rational(numerator: 3, denominator: 2)))
-        #expect(rate.instant(1, over: 4) == (try Rational(numerator: 1, denominator: 120)))
+        #expect(try rate.instant(1, over: 4) == (try Rational(numerator: 1, denominator: 120)))
         #expect(rate.instant(-30) == Rational.zero - 1)
     }
 }

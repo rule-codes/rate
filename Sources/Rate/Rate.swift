@@ -2,10 +2,14 @@ public import Rational
 
 public struct Rate: Hashable, Sendable {
     public let frequency: Rational
+    public let period: Rational
 
     public init(_ frequency: Rational) throws(Error) {
-        guard frequency.polarity == .positive else { throw .nonpositive }
+        let period: Rational
+        do throws(Rational.Error) { period = try frequency.inverted() } catch { throw .nonpositive }
+        guard period.polarity == .positive else { throw .nonpositive }
         self.frequency = frequency
+        self.period = period
     }
 
     public init(_ count: Integer, per units: Integer = 1) throws(Error) {
@@ -20,14 +24,6 @@ public struct Rate: Hashable, Sendable {
 }
 
 extension Rate {
-    public var period: Rational {
-        do throws(Rational.Error) {
-            return try frequency.inverted()
-        } catch {
-            preconditionFailure("a rate is positive")
-        }
-    }
-
     public func start(of index: Integer) -> Rational { Rational(index) * period }
 
     public func centre(of index: Integer) -> Rational { Rational(2 * index + 1) * period * .half }
@@ -50,17 +46,16 @@ extension Rate {
 extension Rate {
     public func nearest(to instant: Rational) -> Integer { (instant * frequency + .half).floor }
 
-    public func nearest(to instant: Double) -> Integer {
-        Integer(Int((instant * frequency.approximation(as: Double.self)).rounded()))
+    public func nearest(to instant: Double) -> Integer? {
+        if let index = Int(exactly: (instant * frequency.approximation(as: Double.self)).rounded()) { return Integer(index) }
+        do throws(Rational.Error) { return nearest(to: try Rational(exactly: instant)) } catch { return nil }
     }
 }
 
 extension Rate {
-    public func instant(_ count: Integer, over parts: Integer = 1) -> Rational {
-        do throws(Rational.Error) {
-            return instant(at: try Rational(numerator: count, denominator: parts))
-        } catch {
-            preconditionFailure("a tick is cut into at least one part")
-        }
+    public func instant(_ count: Integer) -> Rational { start(of: count) }
+
+    public func instant(_ count: Integer, over parts: Integer) throws(Rational.Error) -> Rational {
+        instant(at: try Rational(numerator: count, denominator: parts))
     }
 }
